@@ -89,13 +89,32 @@ class GPUAction(ActionBase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.has_configuration = False
+        self._cache = {}
 
     def _set_bg(self, color):
         """Set background via page_color (has priority over action_color in composed)."""
+        if self._cache.get("bg") == color:
+            return
         try:
             self.get_state().background_manager.set_page_color(color, update=True, update_ui=False)
+            self._cache["bg"] = color
         except Exception:
             pass
+
+    def _cset_top(self, **kw):
+        if self._cache.get("top") != kw:
+            self.set_top_label(**kw)
+            self._cache["top"] = dict(kw)
+
+    def _cset_center(self, **kw):
+        if self._cache.get("center") != kw:
+            self.set_center_label(**kw)
+            self._cache["center"] = dict(kw)
+
+    def _cset_bottom(self, **kw):
+        if self._cache.get("bottom") != kw:
+            self.set_bottom_label(**kw)
+            self._cache["bottom"] = dict(kw)
 
     def on_ready(self):
         threading.Thread(target=self._boot_poll, daemon=True).start()
@@ -143,9 +162,9 @@ class GPUAction(ActionBase):
         # ERROR
         if st is None:
             self._set_bg(_BG_ERR)
-            self.set_top_label(text="", font_size=1)
-            self.set_center_label(text="ERR", font_size=18, color=_C_ERR)
-            self.set_bottom_label(text=self.LABEL, font_size=11, color=_C_GRAY)
+            self._cset_top(text="", font_size=1)
+            self._cset_center(text="ERR", font_size=18, color=_C_ERR)
+            self._cset_bottom(text=self.LABEL, font_size=11, color=_C_GRAY)
             return
 
         active = st.get("profile", "")
@@ -156,9 +175,9 @@ class GPUAction(ActionBase):
         # SWITCHING — yellow #F5C211
         if switching_to == self.PROFILE and not is_on:
             self._set_bg(_BG_YELLOW)
-            self.set_top_label(text="", font_size=1)
-            self.set_center_label(text="...", font_size=22, color=_C_YELLOW)
-            self.set_bottom_label(text=self.LABEL, font_size=11, color=_C_YELLOW)
+            self._cset_top(text="", font_size=1)
+            self._cset_center(text="...", font_size=22, color=_C_YELLOW)
+            self._cset_bottom(text=self.LABEL, font_size=11, color=_C_YELLOW)
             return
 
         if is_on:
@@ -175,19 +194,19 @@ class GPUAction(ActionBase):
             else:
                 top_text = vg
 
-            self.set_top_label(text=top_text, font_size=10, color=_C_GREEN_LIGHT)
-            self.set_center_label(text="ON", font_size=22, color=_C_GREEN)
-            self.set_bottom_label(text=self.LABEL, font_size=11, color=_C_GREEN_LIGHT)
+            self._cset_top(text=top_text, font_size=10, color=_C_GREEN_LIGHT)
+            self._cset_center(text="ON", font_size=22, color=_C_GREEN)
+            self._cset_bottom(text=self.LABEL, font_size=11, color=_C_GREEN_LIGHT)
         else:
             # OFF — gray background always, yellow text if reserved
             self._set_bg(_BG_GRAY)
-            self.set_top_label(text="", font_size=1)
+            self._cset_top(text="", font_size=1)
             if has_reservation:
-                self.set_center_label(text="OFF", font_size=18, color=_C_RESERVED)
-                self.set_bottom_label(text=self.LABEL, font_size=11, color=_C_RESERVED)
+                self._cset_center(text="OFF", font_size=18, color=_C_RESERVED)
+                self._cset_bottom(text=self.LABEL, font_size=11, color=_C_RESERVED)
             else:
-                self.set_center_label(text="OFF", font_size=18, color=_C_WHITE)
-                self.set_bottom_label(text=self.LABEL, font_size=11, color=_C_GRAY)
+                self._cset_center(text="OFF", font_size=18, color=_C_WHITE)
+                self._cset_bottom(text=self.LABEL, font_size=11, color=_C_GRAY)
 
 
 GPUShotAction = GPUAction
