@@ -1,0 +1,14 @@
+{
+    "version": "1.1.0",
+    "id": "com_sauay_GPUSwitchboard",
+    "name": "GPU Switchboard",
+    "descriptions": {
+        "en_US": "Control GPU services on AI Server via Switchboard API"
+    },
+    "short-descriptions": {
+        "en_US": "GPU service switcher for Stream Deck"
+    },
+    "tags": ["Utility"],
+    "minimum-app-version": "1.0.0",
+    "app-version": "1.4.11-beta"
+}
